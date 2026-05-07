@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>المدينة للنجارة والديكور | تصاميم فاخرة حسب الطلب</title>
+    
+    <!-- AOS Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', 'Cairo', sans-serif;
+            transition: all 0.4s ease;
+            overflow-x: hidden;
+        }
+
+        /* ========== NIGHT MODE (وضع ليلي) ========== */
+        body.night-mode {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #111118;
+            --text-primary: #e8e8f0;
+            --text-secondary: #a0a0b8;
+            --accent-gold: #d4af37;
+            --accent-glow: rgba(212, 175, 55, 0.2);
+            --card-bg: #1a1a24;
+            --border-color: #2a2a35;
+            --navbar-bg: rgba(10, 10, 15, 0.7);
+            --footer-bg: #0d0d12;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        /* ========== SUNNY MODE (وضع مشمس) ========== */
+        body.sunny-mode {
+            --bg-primary: #fffaf5;
+            --bg-secondary: #fdf8f0;
+            --text-primary: #2c2418;
+            --text-secondary: #6b5a4a;
+            --accent-gold: #c89d2e;
+            --accent-glow: rgba(200, 157, 46, 0.15);
+            --card-bg: #ffffff;
+            --border-color: #e8e0d0;
+            --navbar-bg: rgba(255, 250, 245, 0.7);
+            --footer-bg: #f5ede0;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        /* Default sunny */
+        body.sunny-mode {
+            background: var(--bg-primary);
+        }
+
+        /* Scroll Progress Ring */
+        .progress-ring {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            z-index: 1000;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .progress-ring.show {
+            opacity: 1;
+        }
+        .progress-ring svg {
+            transform: rotate(-90deg);
+        }
+        .progress-ring circle {
+            fill: none;
+            stroke: var(--accent-gold);
+            stroke-width: 3;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.1s;
+        }
+        .progress-ring-bg {
+            stroke: var(--border-color);
+        }
+        .progress-ring-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--accent-gold);
+            font-size: 1.2rem;
+        }
+
+        /* Parallax Background */
+        .parallax-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=2070');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            opacity: 0.06;
+            z-index: -1;
+            transition: 0.4s;
+        }
+
+        body.night-mode .parallax-bg {
+            opacity: 0.1;
+            background-image: url('https://images.unsplash.com/photo-1600585152220-90363fe7e115?q=80&w=2070');
+        }
+
+        /* ========== LIQUID GLASS NAVBAR ========== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            background: var(--navbar-bg);
+            backdrop-filter: blur(16px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+        }
+        
+        /* Navbar shrink on scroll */
+        .navbar.scrolled {
+            padding: 0.8rem 5%;
+            background: var(--navbar-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--accent-gold);
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+        }
+        
+        .navbar.scrolled .logo {
+            font-size: 1.2rem;
+        }
+        
+        .navbar.scrolled .nav-links a {
+            font-size: 0.9rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--accent-gold), #f0c45a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            transition: 0.3s;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+            position: relative;
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            right: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-gold);
+            transition: 0.3s;
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .theme-toggle {
+            background: var(--accent-gold);
+            border: none;
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: 0.3s;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px var(--accent-gold);
+        }
+
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 6rem 1.5rem;
+        }
+
+        .hero-content h1 {
+            font-size: 3.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .hero-content h1 span {
+            color: var(--accent-gold);
+            text-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .btn-gold {
+            display: inline-block;
+            background: var(--accent-gold);
+            color: #1a1a1a;
+            padding: 0.9rem 2.2rem;
+            border-radius: 40px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-gold:hover {
+            background: var(--accent-gold);
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px var(--accent-glow);
+        }
+        
+        .btn-gold:active {
+            transform: scale(0.98);
+        }
+
+        .section {
+            padding: 5rem 5%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: var(--accent-gold);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .gallery-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+
+        .gallery-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-gold);
+            box-shadow: 0 15px 30px var(--accent-glow);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 300px;
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.5s ease;
+        }
+        
+        .gallery-card:hover .card-img {
+            transform: scale(1.05);
+        }
+
+        .compare-section {
+            background: var(--bg-secondary);
+            border-radius: 30px;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .compare-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .compare-img {
+            width: 100%;
+            display: block;
+        }
+        
+        .compare-img-before {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            border-right: 3px solid var(--accent-gold);
+        }
+        
+        .slider-handle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            cursor: ew-resize;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            color: #1a1a1a;
+        }
+        
+        .about-content {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+        
+        .map-container {
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 2rem;
+        }
+        
+        .wa-btn {
+            background: #25D366;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(37, 211, 102, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+        
+        .wa-btn:hover {
+            background: #128C7E;
+            transform: scale(1.02);
+            animation: none;
+        }
+        
+        .address-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            background: var(--footer-bg);
+        }
+        
+        @media (max-width: 768px) {
+            .hero-content h1 { font-size: 2rem; }
+            .nav-links { gap: 1rem; }
+            .gallery-grid { grid-template-columns: 1fr; }
+            .navbar { padding: 1rem 5%; }
+            .navbar.scrolled { padding: 0.6rem 5%; }
+            .theme-toggle span { display: none; }
+        }
+    </style>
+</head>
+<body class="sunny-mode">
+
+<div class="parallax-bg"></div>
+
+<!-- Scroll Progress Ring -->
+<div class="progress-ring" id="progressRing">
+    <svg width="50" height="50">
+        <circle class="progress-ring-bg" cx="25" cy="25" r="22" stroke-width="3" fill="none"/>
+        <circle class="progress-ring-progress" cx="25" cy="25" r="22" stroke-width="3" fill="none" 
+                stroke="var(--accent-gold)" stroke-linecap="round"
+                style="stroke-dasharray: 138.23; stroke-dashoffset: 138.23;"/>
+    </svg>
+    <div class="progress-ring-icon">↑</div>
+</div>
+
+<nav class="navbar" id="navbar">
+    <div class="logo">المدينة للنجارة والديكور</div>
+    <div class="nav-links">
+        <a href="#home">الرئيسية</a>
+        <a href="#gallery">معرض الأعمال</a>
+        <a href="#about">من نحن</a>
+        <a href="#contact">تواصل</a>
+        <button class="theme-toggle" id="themeToggle">🌞 <span>مشمس</span></button>
+    </div>
+</nav>
+
+<section id="home" class="hero">
+    <div class="hero-content" data-aos="fade-up">
+        <h1>نصمم لك <span>الفخامة...</span></h1>
+        <h1>ونصنعها <span>بإتقان</span></h1>
+        <p>خبرة في تصميم وتصنيع الأثاث العصري بأفضل جودة</p>
+        <a href="#gallery" class="btn-gold">معرض الأعمال</a>
+    </div>
+</section>
+
+<section id="gallery" class="section">
+    <h2 class="section-title" data-aos="fade-down">معرض أعمالنا الحصرية</h2>
+    <div class="gallery-grid">
+        <div class="gallery-card" data-aos="fade-up" data-aos-delay="100">
+            <div class="card-img" style="background-image: url('https://i.ibb.co/0RbcnG6X/IMG-20260404-WA0013.jpg');"></div>
+            <h3 style="padding: 1rem 1rem 0.3rem; color:var(--accent-gold);">غرفة نوم 1</h3>
+            <p style="padding: 0 1rem 1.2rem;">تصميم عصري فاخر</p>
+        </div>
+        <div class="gallery-card" data-aos="fade-up" data-aos-delay="200">
+            <div class="card-img" style="background-image: url('https://i.ibb.co/R4Jq49Ry/IMG-20260404-WA0026.jpg');"></div>
+            <h3 style="padding: 1rem 1rem 0.3rem; color:var(--accent-gold);">غرفة نوم 2</h3>
+            <p style="padding: 0 1rem 1.2rem;">أناقة عالية الجودة</p>
+        </div>
+        <div class="gallery-card" data-aos="fade-up" data-aos-delay="300">
+            <div class="card-img" style="background-image: url('https://i.ibb.co/spjPqsBm/IMG-20260404-WA0049.jpg');"></div>
+            <h3 style="padding: 1rem 1rem 0.3rem; color:var(--accent-gold);">غرفة نوم 3</h3>
+            <p style="padding: 0 1rem 1.2rem;">تفاصيل ذهبية راقية</p>
+        </div>
+        <div class="gallery-card" data-aos="fade-up" data-aos-delay="400">
+            <div class="card-img" style="background-image: url('https://i.ibb.co/DD2WCzpq/IMG-20260404-WA0065.jpg');"></div>
+            <h3 style="padding: 1rem 1rem 0.3rem; color:var(--accent-gold);">غرفة نوم 4</h3>
+            <p style="padding: 0 1rem 1.2rem;">لمسات عصرية فاخرة</p>
+        </div>
+        <div class="gallery-card" data-aos="fade-up" data-aos-delay="500">
+            <div class="card-img" style="background-image: url('https://i.ibb.co/GvffFbjj/IMG-20260404-WA0062.jpg');"></div>
+            <h3 style="padding: 1rem 1rem 0.3rem; color:var(--accent-gold);">غرفة نوم 5</h3>
+            <p style="padding: 0 1rem 1.2rem;">إبداع في التفاصيل</p>
+        </div>
+        <div class="gallery-card" data-aos="fade-up" data-aos-delay="600">
+            <div class="card-img" style="background-image: url('https://i.ibb.co/20gnV778/IMG-20260404-WA0106.jpg');"></div>
+            <h3 style="padding: 1rem 1rem 0.3rem; color:var(--accent-gold);">غرفة نوم 6</h3>
+            <p style="padding: 0 1rem 1.2rem;">تصميم فريد وحصري</p>
+        </div>
+        <div class="gallery-card" data-aos="fade-up" data-aos-delay="700">
+            <div class="card-img" style="background-image: url('https://i.ibb.co/m5yg0h3Q/IMG-20260404-WA0073.jpg');"></div>
+            <h3 style="padding: 1rem 1rem 0.3rem; color:var(--accent-gold);">غرفة نوم 7</h3>
+            <p style="padding: 0 1rem 1.2rem;">فخامة لا تضاهى</p>
+        </div>
+    </div>
+</section>
+
+<section id="about" class="section" style="background: var(--bg-secondary);">
+    <h2 class="section-title" data-aos="fade-down">من نحن</h2>
+    <div class="about-content" data-aos="fade-up">
+        <p>المدينة للنجارة والديكور – أكثر من مجرد أثاث، نحن نصنع إرثاً من الفخامة والجودة.</p>
+        <p style="margin-top: 1rem;">بخبرة تمتد لعقود في التصميم والصناعة اليدوية الدقيقة، نقدم لك أثاثاً حسب الطلب يعكس شخصيتك وذوقك الرفيع. نفخر باستخدام أفضل أنواع الأخشاب والتشطيبات العالمية، وفريق من الحرفيين المبدعين.</p>
+        <p style="margin-top: 1rem; font-weight: bold;">شعارنا: إتقان لا يُضاهى، وتصميم يخلد للأبد.</p>
+    </div>
+</section>
+
+<section class="section">
+    <h2 class="section-title" data-aos="fade-down">شاهد الفرق: قبل وبعد</h2>
+    <div class="compare-section" data-aos="zoom-in">
+        <div class="compare-container" id="compareContainer">
+            <img src="https://i.ibb.co/wZf5KhFJ/IMG-20260429-WA0016.jpg" alt="After" class="compare-img" style="width:100%;" onerror="this.src='https://i.ibb.co/0RbcnG6X/IMG-20260404-WA0013.jpg'">
+            <div class="compare-img-before" id="beforeImage" style="width: 50%; background-image: url('https://i.ibb.co/TBL7Wwb7/IMG-20260429-WA0012.jpg'); background-size: cover; background-position: center;"></div>
+            <div class="slider-handle" id="sliderHandle">◀ ▶</div>
+        </div>
+        <p style="text-align: center; margin-top: 1rem;">اسحب المؤشر لترى التحول ←</p>
+    </div>
+</section>
+
+<section id="contact" class="section">
+    <h2 class="section-title" data-aos="fade-down">هل ترغب في تفصيل غرفة أحلامك؟</h2>
+    <div data-aos="fade-up" style="text-align: center;">
+        <a href="#" id="directCallBtn" class="btn-gold" style="margin: 0 1rem 1rem;">تواصل معنا مباشرة</a>
+        <a href="#" id="whatsappLink" class="wa-btn">📱 تواصل عبر واتساب</a>
+    </div>
+    
+    <div class="address-card" data-aos="fade-up">
+        <p>📍 الشارع العام - المدخل الغربي لمدينة الشحر - الشقق 180 - مقابل بنك حضرموت</p>
+    </div>
+    
+    <div class="map-container" data-aos="fade-up" style="margin-top: 3rem;">
+        <iframe 
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d24363.02774352377!2d49.590767!3d14.761029!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e341c5a8b1f8b3d%3A0x8e1a3c6d9f2b4e5a!2z2YXYs9iq2YUg2KfZhNiq2YrYp9iMINmF2K3Yp9mB2LjYjCDYp9mE2YjZhdmK2Kc!5e0!3m2!1sar!2sye!4v1700000000000!5m2!1sar!2sye" 
+            width="100%" 
+            height="400" 
+            style="border:0; border-radius:20px;" 
+            allowfullscreen="" 
+            loading="lazy">
+        </iframe>
+    </div>
+</section>
+
+<footer>
+    <p>المدينة للنجارة والديكور | تصميم وتصنيع حسب الطلب © 2025</p>
+</footer>
+
+<script>
+    AOS.init({ duration: 800, once: false, offset: 100 });
+    
+    // ========== Theme Toggle ==========
+    const themeToggle = document.getElementById('themeToggle');
+    let isSunny = true;
+    
+    themeToggle.addEventListener('click', () => {
+        if (isSunny) {
+            document.body.classList.remove('sunny-mode');
+            document.body.classList.add('night-mode');
+            themeToggle.innerHTML = '🌙 <span>ليلي</span>';
+        } else {
+            document.body.classList.remove('night-mode');
+            document.body.classList.add('sunny-mode');
+            themeToggle.innerHTML = '🌞 <span>مشمس</span>';
+        }
+        isSunny = !isSunny;
+    });
+    
+    // ========== Navbar Shrink on Scroll ==========
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+    });
+    
+    // ========== Scroll Progress Ring ==========
+    const progressRing = document.getElementById('progressRing');
+    const progressCircle = document.querySelector('.progress-ring-progress');
+    const ringRadius = 22;
+    const ringCircumference = 2 * Math.PI * ringRadius;
+    progressCircle.style.strokeDasharray = `${ringCircumference}`;
+    
+    function updateProgressRing() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const scrollPercent = scrollTop / docHeight;
+        const offset = ringCircumference - (scrollPercent * ringCircumference);
+        progressCircle.style.strokeDashoffset = offset;
+        
+        if (scrollTop > 200) {
+            progressRing.classList.add('show');
+        } else {
+            progressRing.classList.remove('show');
+        }
+    }
+    
+    window.addEventListener('scroll', updateProgressRing);
+    progressRing.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    
+    // ========== WhatsApp ==========
+    const BUSINESS_PHONE = "771314041";
+    function formatWhatsAppUrl(number, message) {
+        let cleanNumber = number.replace(/\D/g, '');
+        if (!cleanNumber.startsWith('967')) cleanNumber = '967' + cleanNumber;
+        return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
+    }
+    const defaultMsg = "أهلاً، أريد تفصيل غرفة نوم فاخرة حسب الطلب";
+    document.getElementById('whatsappLink').href = formatWhatsAppUrl(BUSINESS_PHONE, defaultMsg);
+    document.getElementById('directCallBtn').href = formatWhatsAppUrl(BUSINESS_PHONE, defaultMsg);
+    
+    // ========== Before/After Slider ==========
+    const container = document.getElementById('compareContainer');
+    const handle = document.getElementById('sliderHandle');
+    const beforeImage = document.getElementById('beforeImage');
+    
+    let isDragging = false;
+    function updateSlider(x) {
+        const rect = container.getBoundingClientRect();
+        let position = (x - rect.left) / rect.width;
+        position = Math.min(Math.max(position, 0), 1);
+        beforeImage.style.width = position * 100 + '%';
+        handle.style.left = position * 100 + '%';
+    }
+    
+    handle.addEventListener('mousedown', (e) => { isDragging = true; e.preventDefault(); });
+    window.addEventListener('mousemove', (e) => { if (isDragging) updateSlider(e.clientX); });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+    handle.addEventListener('touchstart', (e) => { isDragging = true; e.preventDefault(); });
+    window.addEventListener('touchmove', (e) => { if (isDragging && e.touches[0]) updateSlider(e.touches[0].clientX); });
+    window.addEventListener('touchend', () => { isDragging = false; });
+    
+    // ========== Smooth Scroll ==========
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            const hash = this.getAttribute('href');
+            if (hash !== "#" && hash !== "") {
+                const target = document.querySelector(hash);
+                if (target) {
+                    e.preventDefault();
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>
